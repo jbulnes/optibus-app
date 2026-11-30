@@ -7,7 +7,6 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:flutter/material.dart';
 import 'package:flutter_date_pickers/flutter_date_pickers.dart' as dp;
 import 'package:go_router/go_router.dart';
-import 'package:icons_plus/icons_plus.dart';
 import 'package:intl/intl.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
@@ -219,11 +218,14 @@ class _DayPickerPageState extends State<DayPickerPage> {
       final pdf = pw.Document();
 
       // Obtener placa y fecha para el nombre del archivo
-      String placa = reportData.isNotEmpty ? (reportData[0]["placa"] ?? "").toString() : "reporte";
+      String placa = reportData.isNotEmpty
+          ? (reportData[0]["placa"] ?? "").toString()
+          : "reporte";
       DateTime fecha = reportData.isNotEmpty
           ? DateTime.parse(reportData[0]["reporte_fecha_desde"].toString())
           : _selectedDate;
-      String fechaStr = "${fecha.day.toString().padLeft(2, '0')}${fecha.month.toString().padLeft(2, '0')}${fecha.year}";
+      String fechaStr =
+          "${fecha.day.toString().padLeft(2, '0')}${fecha.month.toString().padLeft(2, '0')}${fecha.year}";
       String fileName = "${placa}-${fechaStr}.pdf";
 
       pdf.addPage(
@@ -238,8 +240,12 @@ class _DayPickerPageState extends State<DayPickerPage> {
                     (item) => [
                       item["placa"],
                       item["reporte_fecha_desde"].toString().substring(0, 10),
-                      double.tryParse(item["reporte_kilometraje"].toString())?.toStringAsFixed(2) ?? '',
-                      double.tryParse(item["nro_vueltas"].toString())?.toStringAsFixed(2) ?? '',
+                      double.tryParse(item["reporte_kilometraje"].toString())
+                              ?.toStringAsFixed(2) ??
+                          '',
+                      double.tryParse(item["nro_vueltas"].toString())
+                              ?.toStringAsFixed(2) ??
+                          '',
                     ],
                   )
                   .toList(),
@@ -259,7 +265,8 @@ class _DayPickerPageState extends State<DayPickerPage> {
       print("PDF file saved at $filePath");
 
       if (share) {
-        await Share.shareXFiles([XFile(file.path)], text: '¡Mira este archivo PDF!');
+        await Share.shareXFiles([XFile(file.path)],
+            text: '¡Mira este archivo PDF!');
       } else {
         OpenFile.open(filePath);
       }
@@ -351,19 +358,23 @@ class _DayPickerPageState extends State<DayPickerPage> {
                               const SizedBox(height: 16.0),
                               Center(
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceAround,
                                   children: [
                                     ElevatedButton.icon(
                                       onPressed: () async {
-                                        await exportToPdf(share: false); // Descargar
+                                        await exportToPdf(
+                                            share: false); // Descargar
                                       },
                                       style: ElevatedButton.styleFrom(
                                         iconColor: Colors.blueAccent,
                                         surfaceTintColor: Colors.white,
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(20),
+                                          borderRadius:
+                                              BorderRadius.circular(20),
                                         ),
-                                        padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                                        padding: EdgeInsets.symmetric(
+                                            horizontal: 24, vertical: 12),
                                       ),
                                       icon: Icon(Icons.download, size: 20),
                                       label: Text(
@@ -376,15 +387,18 @@ class _DayPickerPageState extends State<DayPickerPage> {
                                     ),
                                     ElevatedButton.icon(
                                       onPressed: () async {
-                                        await exportToPdf(share: true); // Compartir
+                                        await exportToPdf(
+                                            share: true); // Compartir
                                       },
                                       style: ElevatedButton.styleFrom(
                                         iconColor: Colors.blueAccent,
                                         surfaceTintColor: Colors.white,
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(20),
+                                          borderRadius:
+                                              BorderRadius.circular(20),
                                         ),
-                                        padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                                        padding: EdgeInsets.symmetric(
+                                            horizontal: 24, vertical: 12),
                                       ),
                                       icon: Icon(Icons.share, size: 20),
                                       label: Text(
@@ -464,17 +478,19 @@ class _DayPickerPageState extends State<DayPickerPage> {
     );
   }
 
-
   List<Widget> _buildDataRows(String placaVehiculo) {
     return reportData.map((item) {
       // 1. EXTRAE EL VALOR DIRECTAMENTE (Sin dividir)
       // Usamos double.tryParse para asegurar que sea un número antes de mostrarlo
-      double nroVueltas = double.tryParse(item['nro_vueltas'].toString()) ?? 0.0;
-      
-      // 2. CONVIERTE EL KM A DOUBLE PARA EVITAR EL ERROR DEL /
-      double kmRecorrido = double.tryParse(item['reporte_kilometraje'].toString()) ?? 0.0;
+      double nroVueltas =
+          double.tryParse(item['nro_vueltas'].toString()) ?? 0.0;
 
-      DateTime dateTime = DateTime.parse(item['reporte_fecha_desde'].toString());
+      // 2. CONVIERTE EL KM A DOUBLE PARA EVITAR EL ERROR DEL /
+      double kmRecorrido =
+          double.tryParse(item['reporte_kilometraje'].toString()) ?? 0.0;
+
+      DateTime dateTime =
+          DateTime.parse(item['reporte_fecha_desde'].toString());
       String formattedDate = DateFormat('yyyy-MM-dd').format(dateTime);
 
       const styleCampos = TextStyle(fontSize: 14.0);

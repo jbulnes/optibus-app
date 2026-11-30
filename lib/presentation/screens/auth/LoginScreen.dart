@@ -1,10 +1,8 @@
-import 'package:eva_icons_flutter/eva_icons_flutter.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ionicons/ionicons.dart';
 import 'package:provider/provider.dart';
 import 'package:satelite_peru_mibus/app_theme.dart';
 import 'package:satelite_peru_mibus/presentation/components/constant/app_text_style.dart';
@@ -14,7 +12,8 @@ import 'package:satelite_peru_mibus/presentation/components/buttons/rounded_butt
 import 'package:satelite_peru_mibus/presentation/components/inputs/rounded_input_field.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:satelite_peru_mibus/data/global/device_info_helper.dart'; 
+import 'package:satelite_peru_mibus/data/global/device_info_helper.dart';
+import 'package:satelite_peru_mibus/data/global/environment.dart';
 import 'package:flutter/services.dart';
 
 import 'package:satelite_peru_mibus/presentation/components/dialogs/custom_dialogs.dart';
@@ -61,7 +60,7 @@ class _LoginScreenState extends State<LoginScreen> {
   String deviceId = "Cargando...";
 
   List<UrlOption> urlOptions = [
-    UrlOption(displayName: 'OptiBus', url: 'https://optibus.pe/'),
+    UrlOption(displayName: 'OptiBus', url: Environment.defaultApiUrl),
     //UrlOption(displayName: 'MiBus', url: 'https://mibus.pe/'),
   ];
 
@@ -86,13 +85,13 @@ class _LoginScreenState extends State<LoginScreen> {
         // Encuentra el índice de la URL guardada
         selectedIndex =
             urlOptions.indexWhere((option) => option.url == savedUrl);
-        // Si no encuentra el índice, selecciona 'MiBus' por defecto
-        if (selectedIndex == -1) {
-          selectedIndex = 1; // Índice de 'MiBus'
+        // Si no encuentra el índice, selecciona la primera opción por defecto
+        if (selectedIndex == -1 || selectedIndex >= urlOptions.length) {
+          selectedIndex = 0;
         }
       } else {
-        // Si no hay una URL guardada, selecciona 'MiBus' por defecto
-        selectedIndex = 1;
+        // Si no hay una URL guardada, selecciona la primera opción por defecto
+        selectedIndex = 0;
       }
       selectedUrl = urlOptions[selectedIndex].url; // URL seleccionada
     });
@@ -345,7 +344,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             RoundedInputField(
                               controller: _userController,
                               hintText: "Usuario",
-                              icon: Ionicons.person_circle,
+                              icon: Icons.account_circle,
                               onChange: (value) {},
                             ),
                             RoundedInputField(

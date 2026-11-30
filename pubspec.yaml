@@ -18,7 +18,6 @@ dependencies:
   data_table_2: ^2.5.15
   dio: ^5.4.3+1
   equatable: ^2.0.5
-  eva_icons_flutter: ^3.1.0
   excel: ^2.0.5
   flutter:
     sdk: flutter
@@ -37,7 +36,6 @@ dependencies:
   flutter_secure_storage: ^9.2.1
   flutter_sliding_drawer: ^2.0.0
   flutter_svg: ^2.0.10+1
-  font_awesome_flutter: ^10.7.0
   geocoding: ^3.0.0
   geolocator: ^10.1.0
   go_router: ^14.1.1
@@ -45,11 +43,9 @@ dependencies:
   google_maps_flutter: ^2.1.1
   http: ^1.2.1
   iconly: ^1.0.1
-  icons_plus: ^5.0.0
   iconsax_flutter: ^1.0.0
   image_picker: ^1.1.1
   intl: ^0.20.2
-  ionicons: ^0.2.2
   jwt_decoder: ^2.0.1
   label_marker: ^1.0.1
   latlng: ^2.0.7
@@ -68,7 +64,6 @@ dependencies:
   webview_flutter: ^4.13.1
   device_info_plus: ^11.0.0
   pdfx: ^2.4.0
-  youtube_player_flutter: ^9.1.3
 
 dependency_overrides:
   flutter_compass: ^0.8.1

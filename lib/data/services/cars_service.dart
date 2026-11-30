@@ -171,7 +171,7 @@ class CarsService with ChangeNotifier {
     try {
       // Define la URL y realiza la solicitud GET
       var url = Uri.parse(
-          'http://ironmaps.com/nominatim/reverse.php?format=json&limit=1&lat=${lat}&lon=${lon}');
+          '${Environment.nominatimReverseUrl}?format=json&limit=1&lat=${lat}&lon=${lon}');
       final response = await http.get(url);
 
       // Verifica el código de estado de la respuesta
@@ -368,7 +368,7 @@ class CarsService with ChangeNotifier {
 
   Future<String?> getAddress(double lat, double lng) async {
     final url =
-        'http://ironmaps.com/nominatim/reverse.php?format=json&limit=1&lat=${lat}&lon=${lng}';
+        '${Environment.nominatimReverseUrl}?format=json&limit=1&lat=${lat}&lon=${lng}';
 
     try {
       final response = await http.get(Uri.parse(url));

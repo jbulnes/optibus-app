@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
+import 'package:satelite_peru_mibus/data/global/environment.dart';
 
 String formatFechaWithOutCapturador(DateTime fecha) {
   DateTime now = DateTime.now();
@@ -19,7 +20,7 @@ String formatFechaWithOutCapturador(DateTime fecha) {
 
 Future<String?> getAddress(double lat, double lng) async {
   final url =
-      'http://ironmaps.com/nominatim/reverse.php?format=json&limit=1&lat=${lat}&lon=${lng}';
+      '${Environment.nominatimReverseUrl}?format=json&limit=1&lat=${lat}&lon=${lng}';
 
   try {
     final response = await http.get(Uri.parse(url));

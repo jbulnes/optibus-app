@@ -1,5 +1,6 @@
 import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
+import 'package:satelite_peru_mibus/data/global/environment.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:webview_flutter/webview_flutter.dart';
@@ -35,7 +36,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..loadRequest(
         Uri.parse(
-          'https://mibus.pe/embeber-modulo/reportes/vueltas-unidad?name=${savedUsername}&password=${savedPasswordTemp}&empresa=${savedEmpresa}',
+          '${Environment.embedBaseUrl}embeber-modulo/reportes/vueltas-unidad?name=${savedUsername}&password=${savedPasswordTemp}&empresa=${savedEmpresa}',
         ),
       );
   }

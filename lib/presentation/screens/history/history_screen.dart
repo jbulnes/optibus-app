@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:satelite_peru_mibus/data/global/environment.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -29,7 +30,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..loadRequest(
         Uri.parse(
-          'https://mibus.pe/embeber-modulo/historial?name=${savedUsername}&password=${savedPasswordTemp}&empresa=${savedEmpresa}',
+          '${Environment.embedBaseUrl}embeber-modulo/historial?name=${savedUsername}&password=${savedPasswordTemp}&empresa=${savedEmpresa}',
         ),
       );
   }

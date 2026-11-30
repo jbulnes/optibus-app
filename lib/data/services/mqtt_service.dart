@@ -4,11 +4,12 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
+import 'package:satelite_peru_mibus/data/global/environment.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class MqttService {
-  MqttServerClient client =
-      MqttServerClient.withPort('satelitem2m.pe', 'flutter_client', 1883);
+  MqttServerClient client = MqttServerClient.withPort(
+      Environment.mqttHost, 'flutter_client', Environment.mqttPort);
 
   final StreamController<Map<String, dynamic>> _autoDataController =
       StreamController<Map<String, dynamic>>.broadcast();
@@ -43,7 +44,7 @@ class MqttService {
       return; // Evitar múltiples intentos de conexión
     } else {
       final connMess = MqttConnectMessage()
-          .authenticateAs('sistema', 'Sp@346rRU12')
+          .authenticateAs(Environment.mqttUser, Environment.mqttPassword)
           .withClientIdentifier('Mqtt_MyClientUniqueId')
           .withWillTopic('willtopic')
           .withWillMessage('My Will message')

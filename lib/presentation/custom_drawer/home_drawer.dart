@@ -10,10 +10,9 @@ import 'package:satelite_peru_mibus/data/services/auth_service.dart';
 import 'package:satelite_peru_mibus/data/services/mqtt_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:pdfx/pdfx.dart';
-import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
 class HomeDrawer extends StatefulWidget {
   const HomeDrawer(
@@ -54,8 +53,8 @@ class _HomeDrawerState extends State<HomeDrawer> {
       DrawerList(
         index: DrawerIndex.WhatsApp,
         labelName: 'Soporte WhatsApp',
-        icon: const FaIcon(
-                  FontAwesomeIcons.whatsapp,
+        icon: const Icon(
+                  Iconsax.whatsapp,
                   color: Color(0xFF25D366),
                   size: 20,
                 ),
@@ -678,18 +677,15 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
   }
 
   void _showYoutubeDialog(BuildContext context) {
-    // 1. Extraer el ID del video (ejemplo: WApuhOWVu7g)
-    final String videoId = YoutubePlayer.convertUrlToId(youtubeUrl)!;
+    final Uri? parsedUri = Uri.tryParse(youtubeUrl);
+    final String videoId = parsedUri?.queryParameters['v'] ??
+        (parsedUri?.pathSegments.isNotEmpty == true
+            ? parsedUri!.pathSegments.last
+            : youtubeUrl);
 
-    // 2. Inicializar el controlador específico para YouTube
-    final YoutubePlayerController _ytController = YoutubePlayerController(
-      initialVideoId: videoId,
-      flags: const YoutubePlayerFlags(
-        autoPlay: true,
-        mute: false,
-        enableCaption: true,
-      ),
-    );
+    final WebViewController webController = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..loadRequest(Uri.parse('https://www.youtube.com/embed/$videoId?autoplay=1'));
 
     showDialog(
       context: context,
@@ -697,7 +693,7 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
         insetPadding: const EdgeInsets.all(10),
         child: Container(
           width: double.infinity,
-          color: Colors.black, // Fondo negro para el video
+          color: Colors.black,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -712,23 +708,15 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
                   )
                 ],
               ),
-              // 3. El reproductor especializado
-              YoutubePlayer(
-                controller: _ytController,
-                showVideoProgressIndicator: true,
-                progressIndicatorColor: Colors.amber,
-                onReady: () {
-                  print('Reproductor listo.');
-                },
+              AspectRatio(
+                aspectRatio: 16 / 9,
+                child: WebViewWidget(controller: webController),
               ),
             ],
           ),
         ),
       ),
-    ).then((_) {
-      // 4. Liberar recursos al cerrar
-      _ytController.dispose();
-    });
+    );
   }
 }
 
