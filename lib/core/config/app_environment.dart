@@ -3,13 +3,11 @@ import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// Configuración centralizada de entorno para la aplicación móvil OptiBus.
-/// Mantiene el mismo formato de .env que mi-frontend-vue (sin /api/v1),
+/// Usa exclusivamente el archivo .env (mismo formato que mi-frontend-vue, sin /api/v1),
 /// agregando /api/v1 automáticamente y traduciendo localhost -> 10.0.2.2 en emuladores Android.
 class AppEnvironment {
-  static const String _savedApiUrlKey = 'API_BASE_URL_OVERRIDE';
   static const String _apiVersionSuffix = '/api/v1';
 
   static bool? _cachedIsAndroidEmulator;
@@ -28,32 +26,14 @@ class AppEnvironment {
 
   /// Resuelve la URL base REST lista para consumir endpoints (incluye /api/v1).
   static Future<String> getApiBaseUrl() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(_savedApiUrlKey);
-    final baseHost = (saved != null && saved.trim().isNotEmpty)
-        ? _stripTrailingSlash(saved.trim())
-        : rawApiHost;
-
-    final resolvedHost = await _resolveEmulatorHost(baseHost);
+    final resolvedHost = await _resolveEmulatorHost(rawApiHost);
     return _ensureApiV1(resolvedHost);
   }
 
   /// Resuelve la URL base WebSocket lista para conectar a /ws/telemetry (incluye /api/v1).
   static Future<String> getWsBaseUrl() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(_savedApiUrlKey);
-    final baseHost = (saved != null && saved.trim().isNotEmpty)
-        ? _deriveWsUrl(_stripTrailingSlash(saved.trim()))
-        : rawWsHost;
-
-    final resolvedHost = await _resolveEmulatorHost(baseHost);
+    final resolvedHost = await _resolveEmulatorHost(rawWsHost);
     return _ensureApiV1(resolvedHost);
-  }
-
-  /// Guarda una URL REST personalizada desde el selector del login.
-  static Future<void> setCustomApiBaseUrl(String url) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_savedApiUrlKey, _stripTrailingSlash(url.trim()));
   }
 
   /// Traduce localhost/127.0.0.1 a 10.0.2.2 únicamente cuando corre en un emulador Android.

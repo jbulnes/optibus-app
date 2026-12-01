@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:satelite_peru_mibus/app_theme.dart';
-import 'package:satelite_peru_mibus/core/config/app_environment.dart';
 import 'package:satelite_peru_mibus/data/global/device_info_helper.dart';
 import 'package:satelite_peru_mibus/data/services/auth_service.dart';
 import 'package:satelite_peru_mibus/presentation/components/buttons/rounded_button.dart';
@@ -31,7 +30,6 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
   bool _rememberCredentials = false;
   String _deviceId = 'Cargando...';
-  String _activeApiUrl = '';
 
   @override
   void initState() {
@@ -44,7 +42,6 @@ class _LoginScreenState extends State<LoginScreen> {
     final savedUsername = prefs.getString('saved_username') ?? '';
     final savedPassword = prefs.getString('saved_password') ?? '';
     final uniqueId = await getUniqueId();
-    final apiUrl = await AppEnvironment.getApiBaseUrl();
 
     if (!mounted) return;
     setState(() {
@@ -56,7 +53,6 @@ class _LoginScreenState extends State<LoginScreen> {
         _rememberCredentials = true;
       }
       _deviceId = uniqueId;
-      _activeApiUrl = apiUrl;
     });
   }
 
@@ -132,46 +128,6 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Future<void> _showServerConfigDialog(bool isLightMode) async {
-    String draftUrl = _activeApiUrl;
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: isLightMode ? Colors.white : const Color(0xFF242526),
-        title: const Text('Configurar servidor API'),
-        content: TextFormField(
-          initialValue: _activeApiUrl,
-          onChanged: (value) => draftUrl = value,
-          decoration: const InputDecoration(
-            labelText: 'URL Base API (ej. http://localhost:8080)',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancelar'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              final nextUrl = draftUrl.trim();
-              if (nextUrl.isNotEmpty) {
-                await AppEnvironment.setCustomApiBaseUrl(nextUrl);
-                if (mounted) {
-                  setState(() => _activeApiUrl = nextUrl);
-                }
-              }
-              if (dialogContext.mounted) {
-                Navigator.pop(dialogContext);
-              }
-            },
-            child: const Text('Guardar'),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final isLightMode = MediaQuery.of(context).platformBrightness == Brightness.light;
@@ -185,18 +141,7 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Align(
-                alignment: Alignment.topRight,
-                child: IconButton(
-                  tooltip: 'Configurar servidor',
-                  icon: Icon(
-                    Icons.settings,
-                    color: isLightMode ? Colors.black54 : Colors.white70,
-                  ),
-                  onPressed: () => _showServerConfigDialog(isLightMode),
-                ),
-              ),
-              SizedBox(height: size.height * 0.04),
+              SizedBox(height: size.height * 0.06),
               Image.asset('assets/icon/sp.png', height: 110),
               const SizedBox(height: 16),
               Text(
