@@ -157,13 +157,10 @@ class Vehicle {
         ? parseDoubleSafe(json['daily_mileage_km'])
         : dailyMileageKm;
 
-    // Recalcular el acumulado mensual en caliente si llega un nuevo daily_mileage_km por WebSocket
-    double nextMonthlyKm = monthlyMileageKm;
-    if (json.containsKey('monthly_mileage_km') && json['monthly_mileage_km'] != null) {
-      nextMonthlyKm = parseDoubleSafe(json['monthly_mileage_km']);
-    } else if (nextDailyKm > dailyMileageKm && monthlyMileageKm > 0) {
-      nextMonthlyKm = monthlyMileageKm + (nextDailyKm - dailyMileageKm);
-    }
+    // El kilometraje mensual es cerrado (del 1° del mes hasta ayer); solo se actualiza si viene explícito en el payload
+    final nextMonthlyKm = json.containsKey('monthly_mileage_km') && json['monthly_mileage_km'] != null
+        ? parseDoubleSafe(json['monthly_mileage_km'])
+        : monthlyMileageKm;
 
     final incomingAddress = (json['address'] ?? '').toString().trim();
 

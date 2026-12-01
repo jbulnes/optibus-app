@@ -26,7 +26,11 @@ class _LoadingScreenState extends State<LoadingScreen> {
     final isAuthenticated = await authService.isLoggedIn();
     if (!mounted) return;
     if (isAuthenticated) {
-      context.go('/home');
+      if (authService.isSuperAdmin) {
+        context.go('/superadmin-companies');
+      } else {
+        context.go('/home');
+      }
     } else {
       context.go('/login');
     }

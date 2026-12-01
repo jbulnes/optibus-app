@@ -69,7 +69,7 @@ class FleetService with ChangeNotifier {
   }
 
   /// Carga en paralelo el catálogo de vehículos y su último estado telemétrico (con dirección y km Hoy/Ayer/Mes).
-  Future<void> loadFleet() async {
+  Future<void> loadFleet({int? companyId}) async {
     _isLoading = true;
     notifyListeners();
 
@@ -81,11 +81,7 @@ class FleetService with ChangeNotifier {
       }
 
       final baseUrl = await AppEnvironment.getApiBaseUrl();
-      final headers = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'Authorization': 'Bearer $token',
-      };
+      final headers = await AuthService.buildAuthHeaders(companyId: companyId);
 
       final responses = await Future.wait([
         http.get(Uri.parse('$baseUrl/vehicles'), headers: headers),
@@ -144,7 +140,7 @@ class FleetService with ChangeNotifier {
   }
 
   /// Actualiza el detalle del vehículo seleccionado consultando GET /api/v1/telemetry/latest/:id.
-  Future<void> refreshSelectedVehicle() async {
+  Future<void> refreshSelectedVehicle({int? companyId}) async {
     final vehicleId = _selectedVehicleId;
     if (vehicleId == null) return;
 
@@ -153,12 +149,10 @@ class FleetService with ChangeNotifier {
       if (token == null || token.isEmpty) return;
 
       final baseUrl = await AppEnvironment.getApiBaseUrl();
+      final headers = await AuthService.buildAuthHeaders(companyId: companyId);
       final response = await http.get(
         Uri.parse('$baseUrl/telemetry/latest/$vehicleId'),
-        headers: {
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
+        headers: headers,
       );
 
       if (response.statusCode == 200) {

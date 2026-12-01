@@ -7,6 +7,7 @@ import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:satelite_peru_mibus/core/config/app_environment.dart';
 import 'package:satelite_peru_mibus/data/global/device_info_helper.dart';
 import 'package:satelite_peru_mibus/domain/models/auth_user.dart';
+import 'package:satelite_peru_mibus/domain/models/company.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Estados posibles de la sesión de autenticación.
@@ -31,6 +32,42 @@ class AuthService with ChangeNotifier {
 
   String? _role;
   String? get role => currentUser?.role ?? _role;
+
+  /// Empresa seleccionada por el SUPERADMIN al simular ingreso (impersonación).
+  Company? _impersonatedCompany;
+  Company? get impersonatedCompany => _impersonatedCompany;
+
+  /// Indica si el usuario autenticado posee perfil SUPERADMIN.
+  bool get isSuperAdmin => (role ?? '').toUpperCase() == 'SUPERADMIN';
+
+  /// ID de empresa efectivo: prioriza la empresa impersonada por SUPERADMIN.
+  int? get activeCompanyId => _impersonatedCompany?.id ?? companyId;
+
+  /// Nombre visible de la empresa activa (impersonada o asignada al usuario).
+  String get activeCompanyName {
+    if (_impersonatedCompany != null) return _impersonatedCompany!.displayName;
+    return currentUser?.companyName ?? '';
+  }
+
+  /// Establece o limpia la empresa que el SUPERADMIN está simulando.
+  void setImpersonatedCompany(Company? company) {
+    _impersonatedCompany = company;
+    notifyListeners();
+  }
+
+  /// Construye headers HTTP autenticados incluyendo X-Company-ID cuando aplica.
+  static Future<Map<String, String>> buildAuthHeaders({int? companyId}) async {
+    final token = await getToken();
+    final headers = <String, String>{
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
+    if (companyId != null && companyId > 0) {
+      headers['X-Company-ID'] = companyId.toString();
+    }
+    return headers;
+  }
 
   void _setAuthenticating(bool value) {
     _isAuthenticating = value;
@@ -188,6 +225,7 @@ class AuthService with ChangeNotifier {
     } finally {
       await deleteToken();
       currentUser = null;
+      _impersonatedCompany = null;
       _email = null;
       _companyId = null;
       _role = null;

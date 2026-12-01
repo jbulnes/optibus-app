@@ -109,7 +109,11 @@ class _LoginScreenState extends State<LoginScreen> {
         await prefs.remove('saved_password');
       }
       if (!mounted) return;
-      context.go('/home');
+      if (authService.isSuperAdmin) {
+        context.go('/superadmin-companies');
+      } else {
+        context.go('/home');
+      }
     } else {
       final errorMessage = result is String
           ? result

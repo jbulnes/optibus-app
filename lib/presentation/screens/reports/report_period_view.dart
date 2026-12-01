@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:provider/provider.dart';
+import 'package:satelite_peru_mibus/data/services/auth_service.dart';
 import 'package:satelite_peru_mibus/data/services/report_service.dart';
 import 'package:satelite_peru_mibus/domain/models/mileage_lap_report.dart';
 import 'package:satelite_peru_mibus/presentation/components/buttons/rounded_button.dart';
@@ -65,6 +66,7 @@ class _ReportPeriodViewState extends State<ReportPeriodView> {
     }
 
     setState(() => _isLoading = true);
+    final authService = Provider.of<AuthService>(context, listen: false);
     final reportService = Provider.of<ReportService>(context, listen: false);
     final result = await reportService.fetchMileageAndLapsReport(
       vehicleId: widget.vehicleId,
@@ -73,6 +75,7 @@ class _ReportPeriodViewState extends State<ReportPeriodView> {
       periodType: widget.periodType,
       startDate: startDate,
       endDate: endDate,
+      companyId: authService.activeCompanyId,
     );
 
     if (!mounted) return;

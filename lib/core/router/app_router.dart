@@ -5,6 +5,7 @@ import 'package:satelite_peru_mibus/presentation/screens/history/vehicle_history
 import 'package:satelite_peru_mibus/presentation/screens/home/navigation_home_screen.dart';
 import 'package:satelite_peru_mibus/presentation/screens/map/vehicle_map_screen.dart';
 import 'package:satelite_peru_mibus/presentation/screens/reports/vehicle_report_screen.dart';
+import 'package:satelite_peru_mibus/presentation/screens/superadmin/superadmin_companies_screen.dart';
 
 /// Enrutador principal de OptiBus Mobile con rutas estandarizadas en inglés.
 final GoRouter appRouter = GoRouter(
@@ -19,6 +20,11 @@ final GoRouter appRouter = GoRouter(
       path: '/login',
       name: LoginScreen.routeName,
       builder: (_, __) => const LoginScreen(),
+    ),
+    GoRoute(
+      path: '/superadmin-companies',
+      name: SuperadminCompaniesScreen.routeName,
+      builder: (_, __) => const SuperadminCompaniesScreen(),
     ),
     GoRoute(
       path: '/home',

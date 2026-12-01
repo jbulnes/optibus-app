@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:satelite_peru_mibus/core/router/app_router.dart';
 import 'package:satelite_peru_mibus/data/services/auth_service.dart';
+import 'package:satelite_peru_mibus/data/services/company_service.dart';
 import 'package:satelite_peru_mibus/data/services/fleet_service.dart';
 import 'package:satelite_peru_mibus/data/services/report_service.dart';
 import 'package:satelite_peru_mibus/data/services/telemetry_ws_service.dart';
@@ -24,6 +25,7 @@ Future<void> main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthService()),
+        ChangeNotifierProvider(create: (_) => CompanyService()),
         ChangeNotifierProvider(create: (_) => TelemetryWsService()),
         ChangeNotifierProvider(create: (_) => FleetService()),
         ChangeNotifierProvider(create: (_) => ReportService()),

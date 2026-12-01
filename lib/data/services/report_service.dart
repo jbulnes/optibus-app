@@ -25,6 +25,7 @@ class ReportService with ChangeNotifier {
     required int vehicleId,
     required DateTime startTime,
     required DateTime endTime,
+    int? companyId,
   }) async {
     _isLoadingHistory = true;
     _historyPoints = [];
@@ -35,6 +36,7 @@ class ReportService with ChangeNotifier {
       if (token == null || token.isEmpty) return [];
 
       final baseUrl = await AppEnvironment.getApiBaseUrl();
+      final headers = await AuthService.buildAuthHeaders(companyId: companyId);
       final uri = Uri.parse('$baseUrl/telemetry/history/$vehicleId').replace(
         queryParameters: {
           'start_time': _formatRfc3339Local(startTime),
@@ -42,13 +44,7 @@ class ReportService with ChangeNotifier {
         },
       );
 
-      final response = await http.get(
-        uri,
-        headers: {
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-      );
+      final response = await http.get(uri, headers: headers);
 
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
@@ -85,6 +81,7 @@ class ReportService with ChangeNotifier {
     required ReportPeriodType periodType,
     required DateTime startDate,
     required DateTime endDate,
+    int? companyId,
   }) async {
     _isLoadingReport = true;
     notifyListeners();
@@ -97,10 +94,7 @@ class ReportService with ChangeNotifier {
       final startStr = DateFormat('yyyy-MM-dd').format(startDate);
       final endStr = DateFormat('yyyy-MM-dd').format(endDate);
 
-      final headers = {
-        'Accept': 'application/json',
-        'Authorization': 'Bearer $token',
-      };
+      final headers = await AuthService.buildAuthHeaders(companyId: companyId);
 
       final mileageUri = Uri.parse('$baseUrl/reports/mileage').replace(
         queryParameters: {

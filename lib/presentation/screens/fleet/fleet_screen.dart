@@ -39,10 +39,11 @@ class _FleetScreenState extends State<FleetScreen> with WidgetsBindingObserver {
     final authService = Provider.of<AuthService>(context, listen: false);
     final fleetService = Provider.of<FleetService>(context, listen: false);
     final wsService = Provider.of<TelemetryWsService>(context, listen: false);
+    final activeCompanyId = authService.activeCompanyId;
 
     fleetService.attachWebSocket(wsService);
-    await fleetService.loadFleet();
-    await wsService.connect(companyId: authService.companyId);
+    await fleetService.loadFleet(companyId: activeCompanyId);
+    await wsService.connect(companyId: activeCompanyId);
   }
 
   @override
@@ -51,13 +52,14 @@ class _FleetScreenState extends State<FleetScreen> with WidgetsBindingObserver {
     final authService = Provider.of<AuthService>(context, listen: false);
     final fleetService = Provider.of<FleetService>(context, listen: false);
     final wsService = Provider.of<TelemetryWsService>(context, listen: false);
+    final activeCompanyId = authService.activeCompanyId;
 
     // Al volver de segundo plano, reconectar WebSocket y refrescar snapshot
     if (state == AppLifecycleState.resumed) {
       if (!wsService.isConnected) {
-        wsService.connect(companyId: authService.companyId);
+        wsService.connect(companyId: activeCompanyId);
       }
-      fleetService.loadFleet();
+      fleetService.loadFleet(companyId: activeCompanyId);
     }
   }
 
@@ -92,14 +94,32 @@ class _FleetScreenState extends State<FleetScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final isLightMode = MediaQuery.of(context).platformBrightness == Brightness.light;
     final wsConnected = context.watch<TelemetryWsService>().isConnected;
+    final authService = context.watch<AuthService>();
+    final activeCompanyId = authService.activeCompanyId;
 
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
         backgroundColor: const Color(0xFF4737FF),
         foregroundColor: Colors.white,
-        title: const Text('Vehículos'),
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Vehículos'),
+            if (authService.isSuperAdmin && authService.activeCompanyName.isNotEmpty)
+              Text(
+                authService.activeCompanyName,
+                style: const TextStyle(fontSize: 11, color: Colors.white70),
+              ),
+          ],
+        ),
         actions: [
+          if (authService.isSuperAdmin)
+            IconButton(
+              tooltip: 'Cambiar empresa',
+              icon: const Icon(Icons.business),
+              onPressed: () => context.go('/superadmin-companies'),
+            ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: Tooltip(
@@ -164,7 +184,7 @@ class _FleetScreenState extends State<FleetScreen> with WidgetsBindingObserver {
                 final filtered = _filterVehicles(fleetService.vehicles);
                 if (filtered.isEmpty) {
                   return RefreshIndicator(
-                    onRefresh: fleetService.loadFleet,
+                    onRefresh: () => fleetService.loadFleet(companyId: activeCompanyId),
                     child: ListView(
                       children: const [
                         SizedBox(height: 120),
@@ -175,7 +195,7 @@ class _FleetScreenState extends State<FleetScreen> with WidgetsBindingObserver {
                 }
 
                 return RefreshIndicator(
-                  onRefresh: fleetService.loadFleet,
+                  onRefresh: () => fleetService.loadFleet(companyId: activeCompanyId),
                   child: ListView.builder(
                     controller: _scrollController,
                     itemCount: filtered.length,
@@ -186,7 +206,7 @@ class _FleetScreenState extends State<FleetScreen> with WidgetsBindingObserver {
                         isLightMode: isLightMode,
                         onOpenMap: () {
                           fleetService.selectVehicle(vehicle);
-                          fleetService.refreshSelectedVehicle();
+                          fleetService.refreshSelectedVehicle(companyId: activeCompanyId);
                           context.push('/vehicle-map', extra: vehicle.id);
                         },
                         onOpenHistory: () {

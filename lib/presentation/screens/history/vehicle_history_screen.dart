@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
+import 'package:satelite_peru_mibus/data/services/auth_service.dart';
 import 'package:satelite_peru_mibus/data/services/report_service.dart';
 import 'package:satelite_peru_mibus/domain/models/telemetry_history_point.dart';
 import 'package:satelite_peru_mibus/presentation/components/app_bar/CustomAppBar.dart';
@@ -150,11 +151,13 @@ class _VehicleHistoryScreenState extends State<VehicleHistoryScreen>
         startTime = now.subtract(const Duration(minutes: 30));
     }
 
+    final authService = Provider.of<AuthService>(context, listen: false);
     final reportService = Provider.of<ReportService>(context, listen: false);
     final loaded = await reportService.fetchVehicleHistory(
       vehicleId: vehicleId,
       startTime: startTime,
       endTime: endTime,
+      companyId: authService.activeCompanyId,
     );
 
     if (!mounted) return;
