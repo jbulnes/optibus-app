@@ -1,23 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-
-import 'package:satelite_peru_mibus/data/config/router/router.dart';
+import 'package:satelite_peru_mibus/core/router/app_router.dart';
 import 'package:satelite_peru_mibus/data/services/auth_service.dart';
-import 'package:satelite_peru_mibus/data/services/cars_service.dart';
-import 'package:satelite_peru_mibus/data/services/mqtt_service.dart';
-import 'package:satelite_peru_mibus/data/services/reports_service.dart';
-import 'package:satelite_peru_mibus/presentation/components/drawers/nav_drawer_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:satelite_peru_mibus/data/services/fleet_service.dart';
+import 'package:satelite_peru_mibus/data/services/report_service.dart';
+import 'package:satelite_peru_mibus/data/services/telemetry_ws_service.dart';
 
+/// Punto de entrada principal de OptiBus Mobile conectado a mi-api-go (REST + WebSocket).
 Future<void> main() async {
-  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
 
-  // 👇 Cargar variables de entorno
-  await dotenv.load(fileName: ".env");
+  // Cargar variables de entorno (.env)
+  await dotenv.load(fileName: '.env');
 
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   FlutterNativeSplash.remove();
@@ -25,20 +23,19 @@ Future<void> main() async {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => AuthService()),
-        ChangeNotifierProvider(create: (context) => CarsService()),
-        ChangeNotifierProvider(create: (context) => ReportsService()),
-        BlocProvider(create: (context) => NavDrawerBloc()),
-        Provider(create: (context) => MqttService()..connect()),
+        ChangeNotifierProvider(create: (_) => AuthService()),
+        ChangeNotifierProvider(create: (_) => TelemetryWsService()),
+        ChangeNotifierProvider(create: (_) => FleetService()),
+        ChangeNotifierProvider(create: (_) => ReportService()),
       ],
-      child: MyApp(),
+      child: const OptiBusApp(),
     ),
   );
 }
 
-// void main() => runApp(const MyApp());
+class OptiBusApp extends StatelessWidget {
+  const OptiBusApp({super.key});
 
-class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
@@ -48,16 +45,16 @@ class MyApp extends StatelessWidget {
         brightness: Brightness.light,
         colorScheme: ColorScheme.fromSwatch().copyWith(
           secondary: Colors.orange,
-          background: Colors.white,
+          surface: Colors.white,
         ),
       ),
       darkTheme: ThemeData(
         fontFamily: GoogleFonts.ubuntu().fontFamily,
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: Color(0xFF18191A),
+        scaffoldBackgroundColor: const Color(0xFF18191A),
         colorScheme: ColorScheme.fromSwatch(brightness: Brightness.dark).copyWith(
           secondary: Colors.orange,
-          background: Color(0xFF18191A),
+          surface: const Color(0xFF18191A),
         ),
         textTheme: const TextTheme(
           bodyLarge: TextStyle(color: Colors.white),
@@ -68,18 +65,19 @@ class MyApp extends StatelessWidget {
       themeMode: ThemeMode.system,
       builder: (BuildContext context, Widget? child) {
         return MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: const TextScaler.linear(1.0)),
+          data: MediaQuery.of(context).copyWith(
+            textScaler: const TextScaler.linear(1.0),
+          ),
           child: child!,
         );
       },
-      localizationsDelegates: [
+      localizationsDelegates: const [
         GlobalWidgetsLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate, // Agregar esto
+        GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: [
-        const Locale('es', 'ES'),
+      supportedLocales: const [
+        Locale('es', 'ES'),
       ],
       routerConfig: appRouter,
     );

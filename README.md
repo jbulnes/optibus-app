@@ -23,7 +23,7 @@ samples, guidance on mobile development, and a full API reference.
    ```powershell
    start ms-settings:developers
    ```
-3. Crear el archivo `.env` en la raíz del proyecto a partir de `.env.example` (contiene `API_BASE_URL`, `MQTT_HOST`, `MQTT_PORT`, `MQTT_USER`, `MQTT_PASSWORD`, `MAPBOX_TOKEN`, `GOOGLE_MAPS_API_KEY`, `NOMINATIM_REVERSE_URL` y `EMBED_BASE_URL`).
+3. Crear el archivo `.env` en la raíz del proyecto a partir de `.env.example` (mismo formato que `mi-frontend-vue/.env`: `API_BASE_URL=http://localhost:8080` y `WS_BASE_URL=ws://localhost:8080`; en emulador Android la app traduce automáticamente `localhost` a `10.0.2.2` y agrega `/api/v1`).
 
 ### Pasos desde la terminal (PowerShell)
 1. Ingresar a la carpeta del proyecto:

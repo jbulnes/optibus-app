@@ -7,7 +7,8 @@ import 'package:provider/provider.dart';
 import 'package:satelite_peru_mibus/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:satelite_peru_mibus/data/services/auth_service.dart';
-import 'package:satelite_peru_mibus/data/services/mqtt_service.dart';
+import 'package:satelite_peru_mibus/data/services/fleet_service.dart';
+import 'package:satelite_peru_mibus/data/services/telemetry_ws_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -158,18 +159,19 @@ class _HomeDrawerState extends State<HomeDrawer> {
     }
   }
 
-  void _logoutInApp() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? idEmpresa = prefs.getString('idEmpresa');
+  Future<void> _logoutInApp() async {
+    final wsService = Provider.of<TelemetryWsService>(context, listen: false);
+    final fleetService = Provider.of<FleetService>(context, listen: false);
+    final authService = Provider.of<AuthService>(context, listen: false);
 
-    AuthService.deleteToken();
-    context.go('/login_screen');
+    await wsService.disconnect();
+    fleetService.clearFleet();
+    await authService.logout();
     _deleteUserPassword();
 
-    MqttService().unsubscribe(
-      'gps-location-topic',
-    );
-    MqttService().dispose();
+    if (mounted) {
+      context.go('/login');
+    }
   }
 
   @override

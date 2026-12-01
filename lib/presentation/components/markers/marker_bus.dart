@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:satelite_peru_mibus/presentation/screens/home/BusMapView.dart';
+
+const Color _markerColor = Color(0xFF3DC5A7);
 
 class MarkerBus extends AnimatedWidget {
   const MarkerBus(Animation<double> animation, {Key? key})
@@ -21,7 +22,7 @@ class MarkerBus extends AnimatedWidget {
               width: size * newValue,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: MARKER_COLOR.withOpacity(0.5),
+                color: _markerColor.withOpacity(0.5),
               ),
             ),
           ),
