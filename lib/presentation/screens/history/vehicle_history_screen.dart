@@ -184,14 +184,18 @@ class _VehicleHistoryScreenState extends State<VehicleHistoryScreen>
   Widget build(BuildContext context) {
     final extra = (GoRouterState.of(context).extra as Map<String, dynamic>?) ?? {};
     final vehicleId = (extra['vehicleId'] as int?) ?? 0;
+    final internalCode = (extra['internalCode'] as String?) ?? '';
     final licensePlate = (extra['licensePlate'] as String?) ?? '';
+    final vehicleLabel = [internalCode.trim(), licensePlate.trim()]
+        .where((s) => s.isNotEmpty)
+        .join(' / ');
     final isLoading = context.watch<ReportService>().isLoadingHistory;
 
     final routeCoordinates = _points.map((p) => p.coordinate).toList();
     final activePoint = _points.isNotEmpty ? _points[_currentIndex] : null;
 
     return Scaffold(
-      appBar: CustomAppBar(title: 'Historial placa: $licensePlate'),
+      appBar: CustomAppBar(title: 'Historial $vehicleLabel'),
       body: Column(
         children: [
           // Selector rápido de rangos temporales

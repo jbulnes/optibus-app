@@ -13,6 +13,7 @@ class Vehicle {
   final String simNumber;
   final String brand;
   final String model;
+  final String color;
   final double fuelEfficiencyKm;
   final String driverName;
   final String driverPhotoUrl;
@@ -31,6 +32,7 @@ class Vehicle {
   final String lastGeofenceName;
   final double dailyMileageKm;
   final double yesterdayMileageKm;
+  final double weeklyMileageKm;
   final double monthlyMileageKm;
   final double odometerKm;
   final bool sosAlert;
@@ -50,6 +52,7 @@ class Vehicle {
     this.simNumber = '',
     this.brand = '',
     this.model = '',
+    this.color = '',
     this.fuelEfficiencyKm = 0.0,
     this.driverName = '',
     this.driverPhotoUrl = '',
@@ -66,6 +69,7 @@ class Vehicle {
     this.lastGeofenceName = '',
     this.dailyMileageKm = 0.0,
     this.yesterdayMileageKm = 0.0,
+    this.weeklyMileageKm = 0.0,
     this.monthlyMileageKm = 0.0,
     this.odometerKm = 0.0,
     this.sosAlert = false,
@@ -77,6 +81,22 @@ class Vehicle {
 
   /// Indica si el motor (ACC) se encuentra encendido.
   bool get isEngineOn => engineStatus.toUpperCase() == 'ON';
+
+  /// Etiqueta combinada de Marca / Modelo / Color sin separadores vacíos.
+  String get brandModelColorLabel {
+    return [brand.trim(), model.trim(), color.trim()]
+        .where((part) => part.isNotEmpty)
+        .join(' / ');
+  }
+
+  static String _parseNullableText(dynamic raw) {
+    if (raw == null) return '';
+    if (raw is Map) {
+      if (raw['Valid'] == false) return '';
+      return (raw['String'] ?? '').toString().trim();
+    }
+    return raw.toString().trim();
+  }
 
   /// Calcula de forma segura los galones consumidos hoy evitando división por cero.
   double get estimatedGallonsToday {
@@ -110,8 +130,9 @@ class Vehicle {
       internalCode: (json['internal_code'] ?? '').toString(),
       imei: (json['imei'] ?? '').toString(),
       simNumber: (json['sim_number'] ?? '').toString(),
-      brand: (json['brand'] ?? '').toString(),
-      model: (json['model'] ?? '').toString(),
+      brand: _parseNullableText(json['brand']),
+      model: _parseNullableText(json['model']),
+      color: _parseNullableText(json['color']),
       fuelEfficiencyKm: parseDoubleSafe(json['fuel_efficiency_km']),
     );
   }
@@ -140,6 +161,7 @@ class Vehicle {
       lastGeofenceName: (json['last_geofence_name'] ?? '').toString(),
       dailyMileageKm: parseDoubleSafe(json['daily_mileage_km']),
       yesterdayMileageKm: parseDoubleSafe(json['yesterday_mileage_km']),
+      weeklyMileageKm: parseDoubleSafe(json['weekly_mileage_km']),
       monthlyMileageKm: parseDoubleSafe(json['monthly_mileage_km']),
       odometerKm: parseDoubleSafe(json['odometer_km']),
       sosAlert: json['sos_alert'] == true,
@@ -157,7 +179,11 @@ class Vehicle {
         ? parseDoubleSafe(json['daily_mileage_km'])
         : dailyMileageKm;
 
-    // El kilometraje mensual es cerrado (del 1° del mes hasta ayer); solo se actualiza si viene explícito en el payload
+    // El kilometraje semanal (lunes hasta ayer) y mensual (1° hasta ayer) solo se actualizan si vienen explícitos
+    final nextWeeklyKm = json.containsKey('weekly_mileage_km') && json['weekly_mileage_km'] != null
+        ? parseDoubleSafe(json['weekly_mileage_km'])
+        : weeklyMileageKm;
+
     final nextMonthlyKm = json.containsKey('monthly_mileage_km') && json['monthly_mileage_km'] != null
         ? parseDoubleSafe(json['monthly_mileage_km'])
         : monthlyMileageKm;
@@ -208,6 +234,7 @@ class Vehicle {
       yesterdayMileageKm: json.containsKey('yesterday_mileage_km') && json['yesterday_mileage_km'] != null
           ? parseDoubleSafe(json['yesterday_mileage_km'])
           : yesterdayMileageKm,
+      weeklyMileageKm: nextWeeklyKm,
       monthlyMileageKm: nextMonthlyKm,
       odometerKm: json['odometer_km'] != null ? parseDoubleSafe(json['odometer_km']) : odometerKm,
       sosAlert: json.containsKey('sos_alert') ? (json['sos_alert'] == true) : sosAlert,
@@ -229,6 +256,7 @@ class Vehicle {
     String? simNumber,
     String? brand,
     String? model,
+    String? color,
     double? fuelEfficiencyKm,
     String? driverName,
     String? driverPhotoUrl,
@@ -245,6 +273,7 @@ class Vehicle {
     String? lastGeofenceName,
     double? dailyMileageKm,
     double? yesterdayMileageKm,
+    double? weeklyMileageKm,
     double? monthlyMileageKm,
     double? odometerKm,
     bool? sosAlert,
@@ -264,6 +293,7 @@ class Vehicle {
       simNumber: simNumber ?? this.simNumber,
       brand: brand ?? this.brand,
       model: model ?? this.model,
+      color: color ?? this.color,
       fuelEfficiencyKm: fuelEfficiencyKm ?? this.fuelEfficiencyKm,
       driverName: driverName ?? this.driverName,
       driverPhotoUrl: driverPhotoUrl ?? this.driverPhotoUrl,
@@ -280,6 +310,7 @@ class Vehicle {
       lastGeofenceName: lastGeofenceName ?? this.lastGeofenceName,
       dailyMileageKm: dailyMileageKm ?? this.dailyMileageKm,
       yesterdayMileageKm: yesterdayMileageKm ?? this.yesterdayMileageKm,
+      weeklyMileageKm: weeklyMileageKm ?? this.weeklyMileageKm,
       monthlyMileageKm: monthlyMileageKm ?? this.monthlyMileageKm,
       odometerKm: odometerKm ?? this.odometerKm,
       sosAlert: sosAlert ?? this.sosAlert,

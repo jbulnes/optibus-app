@@ -214,6 +214,7 @@ class _FleetScreenState extends State<FleetScreen> with WidgetsBindingObserver {
                             '/vehicle-history',
                             extra: {
                               'vehicleId': vehicle.id,
+                              'internalCode': vehicle.internalCode,
                               'licensePlate': vehicle.licensePlate,
                               'latitude': vehicle.latitude,
                               'longitude': vehicle.longitude,
@@ -373,12 +374,43 @@ class _VehicleCard extends StatelessWidget {
                 ),
                 const Spacer(),
                 _MileageColumn(
+                  label: 'Sem',
+                  value: '${vehicle.weeklyMileageKm.toStringAsFixed(1)} km',
+                  color: textColor,
+                ),
+                const Spacer(),
+                _MileageColumn(
                   label: 'Mes',
                   value: '${vehicle.monthlyMileageKm.toStringAsFixed(0)} km',
                   color: textColor,
                 ),
               ],
             ),
+            if (vehicle.brandModelColorLabel.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Icon(
+                    Icons.directions_bus_outlined,
+                    size: 14,
+                    color: textColor.withOpacity(0.75),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      vehicle.brandModelColorLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: textColor.withOpacity(0.78),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 8),
             Row(
               children: [

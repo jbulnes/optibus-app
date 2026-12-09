@@ -101,7 +101,11 @@ class _VehicleMapScreenState extends State<VehicleMapScreen> with TickerProvider
         centerTitle: true,
         backgroundColor: const Color(0xFF4737FF),
         foregroundColor: Colors.white,
-        title: Text('Placa: ${vehicle.licensePlate}'),
+        title: Text(
+          [vehicle.internalCode.trim(), vehicle.licensePlate.trim()]
+              .where((s) => s.isNotEmpty)
+              .join(' / '),
+        ),
         actions: [
           IconButton(
             tooltip: 'Alternar modo oscuro del mapa',
@@ -300,9 +304,10 @@ class _VehicleMapScreenState extends State<VehicleMapScreen> with TickerProvider
                 valueColor: Colors.orangeAccent,
               ),
               _detailRow(
-                'Km Hoy / Ayer / Mes',
+                'Km Hoy / Ayer / Sem / Mes',
                 '${vehicle.dailyMileageKm.toStringAsFixed(1)} / '
                     '${vehicle.yesterdayMileageKm.toStringAsFixed(1)} / '
+                    '${vehicle.weeklyMileageKm.toStringAsFixed(1)} / '
                     '${vehicle.monthlyMileageKm.toStringAsFixed(0)} km',
                 valueColor: Colors.yellowAccent,
               ),

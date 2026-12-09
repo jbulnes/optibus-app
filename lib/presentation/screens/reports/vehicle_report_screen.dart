@@ -22,6 +22,9 @@ class _VehicleReportScreenState extends State<VehicleReportScreen> {
     final vehicleId = (extra['vehicleId'] as int?) ?? 0;
     final licensePlate = (extra['licensePlate'] as String?) ?? '';
     final internalCode = (extra['internalCode'] as String?) ?? '';
+    final vehicleLabel = [internalCode.trim(), licensePlate.trim()]
+        .where((s) => s.isNotEmpty)
+        .join(' / ');
     final isLightMode = MediaQuery.of(context).platformBrightness == Brightness.light;
 
     final tabs = [
@@ -46,7 +49,7 @@ class _VehicleReportScreenState extends State<VehicleReportScreen> {
     ];
 
     return Scaffold(
-      appBar: CustomAppBar(title: 'Reporte Bus $licensePlate'),
+      appBar: CustomAppBar(title: 'Reporte $vehicleLabel'),
       backgroundColor: isLightMode ? AppTheme.white : const Color(0xFF18191A),
       body: IndexedStack(index: _selectedTabIndex, children: tabs),
       bottomNavigationBar: BottomNavigationBar(

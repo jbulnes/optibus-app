@@ -492,7 +492,7 @@ class InstructionsScreen extends StatefulWidget {
 }
 
 class _InstructionsScreenState extends State<InstructionsScreen> {
-  final String youtubeUrl = "https://www.youtube.com/watch?v=WApuhOWVu7g";
+  final String youtubeUrl = "https://www.youtube.com/watch?v=ic4reTGJ9wM";
   final Color mainBlue = const Color(0Xff4737FF);
 
   // Ya no necesitamos inicializar controladores aquí para el PDF 
@@ -685,9 +685,32 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
             ? parsedUri!.pathSegments.last
             : youtubeUrl);
 
+    final String embedHtml = '''
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+      iframe { width: 100%; height: 100%; border: 0; }
+    </style>
+  </head>
+  <body>
+    <iframe
+      src="https://www.youtube-nocookie.com/embed/$videoId?playsinline=1&rel=0&modestbranding=1"
+      title="Video Tutorial"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+      allowfullscreen>
+    </iframe>
+  </body>
+</html>
+''';
+
     final WebViewController webController = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..loadRequest(Uri.parse('https://www.youtube.com/embed/$videoId?autoplay=1'));
+      ..setBackgroundColor(Colors.black)
+      ..loadHtmlString(embedHtml, baseUrl: 'https://www.youtube-nocookie.com');
 
     showDialog(
       context: context,
