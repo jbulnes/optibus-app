@@ -59,29 +59,35 @@ samples, guidance on mobile development, and a full API reference.
 
 ### 1. En el celular Android (Android 11+)
 1. Activar **Opciones de desarrollador** (*Ajustes → Acerca del teléfono → tocar 7 veces en Número de compilación*).
-2. Entrar a **Opciones de desarrollador → Depuración inalámbrica** (en la misma red Wi-Fi que la PC).
-3. Tocar **Vincular dispositivo con código de vinculación** (anotar la `IP:PUERTO` y el código de 6 dígitos).
+2. Entrar a **Opciones de desarrollador → Depuración inalámbrica** (en la misma red Wi-Fi que la PC) y activarla.
+3. En esa pantalla principal verás **Dirección IP y puerto** (ej. `192.168.18.22:37451`) — ese es el puerto **de conexión** que usarás en el paso `connect`.
+4. Para vincular por primera vez, tocar el botón **Vincular dispositivo con código de vinculación**: ahí te mostrará una `IP:PUERTO` temporal (distinta a la de afuera) y un **código de 6 dígitos**.
 
 ### 2. En PowerShell
-1. Vincular el celular con ADB (solo la primera vez):
+1. **Primero vincular (`pair`)** usando la `IP:PUERTO` que aparece dentro de **Vincular dispositivo con código de vinculación**:
    ```powershell
    & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" pair <IP>:<PUERTO_VINCULACION>
    ```
-   *(Ingresar el código de 6 dígitos que muestra el celular.)*
-2. Verificar el ID del dispositivo conectado:
+   *(Al ejecutarlo te pedirá el **código de 6 dígitos** que muestra el celular. Ingrésalo y presiona Enter.)*
+2. **Luego conectar (`connect`)** usando la `IP:PUERTO` **de afuera**, la que aparece en la pantalla principal de **Depuración inalámbrica** donde dice **Dirección IP y puerto**:
+   ```powershell
+   & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" connect <IP>:<PUERTO_CONEXION>
+   ```
+3. Verificar el dispositivo conectado en ADB y Flutter:
    ```powershell
    & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices
+   flutter devices
    ```
-3. Redirigir el puerto `8080` de `mi-api-go` hacia el celular *(para que `http://localhost:8080` y `ws://localhost:8080` del `.env` funcionen sin abrir el firewall)*:
+4. *(Solo si tu `.env` apunta a `localhost:8080`; si apunta a `https://optibus.pe`, omite este paso)* Redirigir el puerto `8080` de `mi-api-go` hacia el celular:
    ```powershell
-   & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s adb-6HJV65KJG6GUCE45-F1G0KH._adb-tls-connect._tcp reverse tcp:8080 tcp:8080
+   & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s <IP>:<PUERTO_CONEXION> reverse tcp:8080 tcp:8080
    ```
-4. Ejecutar la aplicación en el celular desde la carpeta del proyecto:
+5. Ejecutar la aplicación en el celular desde la carpeta del proyecto:
    ```powershell
    cd "c:\Users\JORGE\Documents\Proyecto Go\mi-api-go\guide-project\optibus-app"
-   flutter run -d adb-6HJV65KJG6GUCE45-F1G0KH._adb-tls-connect._tcp
+   flutter run -d <IP>:<PUERTO_CONEXION>
    ```
-   *(Si el ID del dispositivo cambia al reconectar, reemplázalo por el que devuelva `flutter devices`.)*
+   *(Reemplaza `<IP>:<PUERTO_CONEXION>` por el ID exacto que devuelva `flutter devices`.)*
 
 ---
 
