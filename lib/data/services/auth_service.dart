@@ -38,7 +38,10 @@ class AuthService with ChangeNotifier {
   Company? get impersonatedCompany => _impersonatedCompany;
 
   /// Indica si el usuario autenticado posee perfil SUPERADMIN.
-  bool get isSuperAdmin => (role ?? '').toUpperCase() == 'SUPERADMIN';
+  bool get isSuperAdmin => (role ?? '').trim().toUpperCase() == 'SUPERADMIN';
+
+  /// Indica si el usuario autenticado posee perfil SOCIO.
+  bool get isSocio => (role ?? '').trim().toUpperCase() == 'SOCIO';
 
   /// ID de empresa efectivo: prioriza la empresa impersonada por SUPERADMIN.
   int? get activeCompanyId => _impersonatedCompany?.id ?? companyId;

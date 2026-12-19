@@ -15,6 +15,58 @@ String formatElapsedTimestamp(DateTime? timestamp) {
   return '${DateFormat('HH:mm').format(localTime)} Hr';
 }
 
+/// Formatea un DateTime a 'HH:mm' en hora local (o '--:--' si es nulo).
+String formatHourMinute(DateTime? timestamp) {
+  if (timestamp == null) return '--:--';
+  return DateFormat('HH:mm').format(timestamp.toLocal());
+}
+
+/// Formatea el tiempo relativo transcurrido desde la última señal GPS/Heartbeat.
+String formatRelativeGpsTime(DateTime? timestamp) {
+  if (timestamp == null) return 'Sin señal';
+  final diff = DateTime.now().difference(timestamp.toLocal());
+  if (diff.isNegative || diff.inSeconds < 60) {
+    return 'Ahora';
+  }
+  if (diff.inMinutes < 60) {
+    return 'Hace ${diff.inMinutes} min';
+  }
+  if (diff.inHours < 24) {
+    return 'Hace ${diff.inHours} h';
+  }
+  return 'Hace ${diff.inDays} d';
+}
+
+/// Formatea la fecha/hora de la última geozona (Último control):
+/// - Si es hoy: solo horas y minutos ('HH:mm').
+/// - Si es de ayer hacia atrás: fecha ('dd/MM/yyyy').
+String formatLastControlTime(DateTime? timestamp) {
+  if (timestamp == null) return '';
+  final local = timestamp.toLocal();
+  final now = DateTime.now();
+  final isToday = local.year == now.year &&
+      local.month == now.month &&
+      local.day == now.day;
+  if (isToday) {
+    return DateFormat('HH:mm').format(local);
+  }
+  return DateFormat('dd/MM/yyyy').format(local);
+}
+
+const List<String> _spanishMonthsShort = [
+  'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
+  'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic',
+];
+
+/// Formatea un timestamp como '18 Dic · 23:06 Hr' en hora local.
+String formatDayMonthHour(DateTime? timestamp) {
+  if (timestamp == null) return '--:--';
+  final local = timestamp.toLocal();
+  final month = _spanishMonthsShort[local.month - 1];
+  final hhmm = DateFormat('HH:mm').format(local);
+  return '${local.day} $month · $hhmm Hr';
+}
+
 /// Parsea de forma segura un timestamp ISO/RFC3339 o SQL a DateTime local.
 DateTime? parseDateTimeSafe(dynamic raw) {
   if (raw == null) return null;

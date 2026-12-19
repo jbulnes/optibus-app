@@ -325,31 +325,102 @@ class _HomeDrawerState extends State<HomeDrawer> {
 
   void _showLogoutConfirmationDialog(BuildContext context) {
     if (widget.iconAnimationController != null) {
-      showPlatformDialog(
+      final isLightMode =
+          MediaQuery.of(context).platformBrightness == Brightness.light;
+      showDialog<void>(
         context: context,
-        builder: (BuildContext context) {
-          return PlatformAlertDialog(
-            title: Text('Confirmación'),
-            content: Text('¿Realmente desea cerrar sesión?'),
-            actions: <Widget>[
-              PlatformDialogAction(
-                child: PlatformText('Cancelar'),
-                onPressed: () {
-                  context.pop();
-                },
-              ),
-              PlatformDialogAction(
-                child: PlatformText(
-                  'Cerrar sesión',
-                  style: const TextStyle(
-                    color: Colors.red,
-                    fontWeight: FontWeight.bold,
+        builder: (BuildContext dialogContext) {
+          return AlertDialog(
+            backgroundColor: isLightMode ? Colors.white : const Color(0xFF242526),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            title: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFDC2626).withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.power_settings_new,
+                    color: Color(0xFFDC2626),
+                    size: 22,
                   ),
                 ),
-                onPressed: () {
-                  context.pop();
-                  _logoutInApp();
-                },
+                const SizedBox(width: 10),
+                Text(
+                  'Confirmación',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: isLightMode ? const Color(0xFF0F172A) : Colors.white,
+                  ),
+                ),
+              ],
+            ),
+            content: Text(
+              '¿Realmente desea cerrar sesión?',
+              style: TextStyle(
+                fontSize: 14.5,
+                color: isLightMode ? const Color(0xFF334155) : Colors.white70,
+              ),
+            ),
+            actionsPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            actions: <Widget>[
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: isLightMode
+                            ? const Color(0xFF334155)
+                            : Colors.white,
+                        side: BorderSide(
+                          color: isLightMode
+                              ? const Color(0xFFCBD5E1)
+                              : Colors.white24,
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      onPressed: () {
+                        dialogContext.pop();
+                      },
+                      child: const Text(
+                        'Cancelar',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFFDC2626),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      onPressed: () {
+                        dialogContext.pop();
+                        _logoutInApp();
+                      },
+                      child: const Text(
+                        'Cerrar sesión',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           );

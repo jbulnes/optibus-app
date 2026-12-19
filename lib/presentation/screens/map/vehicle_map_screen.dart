@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:satelite_peru_mibus/core/utils/date_formatters.dart';
+import 'package:satelite_peru_mibus/data/services/auth_service.dart';
 import 'package:satelite_peru_mibus/data/services/fleet_service.dart';
 import 'package:satelite_peru_mibus/domain/models/vehicle.dart';
 import 'package:satelite_peru_mibus/presentation/components/markers/marker_bus.dart';
@@ -278,9 +279,44 @@ class _VehicleMapScreenState extends State<VehicleMapScreen> with TickerProvider
                   ),
                 ),
               ),
-              const Text(
-                'Detalles de Telemetría',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Detalles de Telemetría',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+                    ),
+                  ),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF4737FF),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                    ),
+                    onPressed: () {
+                      _sheetController.animateTo(
+                        0.0,
+                        duration: const Duration(milliseconds: 350),
+                        curve: Curves.easeOut,
+                      );
+                      setState(() => _isSheetOpen = false);
+                    },
+                    child: const Text(
+                      'Cerrar',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 10),
               _detailRow(
@@ -317,21 +353,12 @@ class _VehicleMapScreenState extends State<VehicleMapScreen> with TickerProvider
                     ? '${vehicle.estimatedGallonsToday.toStringAsFixed(2)} gal'
                     : 'N/D',
               ),
-              _detailRow('IMEI', vehicle.imei.isNotEmpty ? vehicle.imei : 'N/D'),
-              _detailRow('SIM', vehicle.simNumber.isNotEmpty ? vehicle.simNumber : 'N/D'),
-              _detailRow('Última trama', formatElapsedTimestamp(vehicle.lastEventTime)),
-              const SizedBox(height: 16),
-              FilledButton.tonal(
-                onPressed: () {
-                  _sheetController.animateTo(
-                    0.0,
-                    duration: const Duration(milliseconds: 350),
-                    curve: Curves.easeOut,
-                  );
-                  setState(() => _isSheetOpen = false);
-                },
-                child: const Text('Cerrar', style: TextStyle(color: Colors.white)),
-              ),
+              if (!context.watch<AuthService>().isSocio) ...[
+                _detailRow('IMEI', vehicle.imei.isNotEmpty ? vehicle.imei : 'N/D'),
+                _detailRow('SIM', vehicle.simNumber.isNotEmpty ? vehicle.simNumber : 'N/D'),
+              ],
+              _detailRow('Actualizado', formatDayMonthHour(vehicle.lastEventTime)),
+              const SizedBox(height: 12),
             ],
           ),
         );

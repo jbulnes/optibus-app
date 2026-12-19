@@ -22,6 +22,7 @@ class TelemetryWsService with ChangeNotifier {
   bool _isConnecting = false;
   bool _manualDisconnect = false;
   int _reconnectAttempts = 0;
+  int? _lastCompanyId;
   String? _connectionError;
 
   bool get isConnected => _isConnected;
@@ -46,7 +47,16 @@ class TelemetryWsService with ChangeNotifier {
 
   /// Abre la conexión WebSocket autenticada con el JWT de la sesión activa.
   Future<void> connect({int? companyId}) async {
-    if (_isConnected || _isConnecting) return;
+    final targetCompanyId = companyId ?? _lastCompanyId;
+    final companyChanged = targetCompanyId != _lastCompanyId;
+
+    if ((_isConnected || _isConnecting) && !companyChanged) return;
+    if (_isConnected || _isConnecting) {
+      // Si cambió la empresa activa (ej. SUPERADMIN impersonando otra empresa), reconectar con el nuevo company_id
+      await disconnect();
+    }
+
+    _lastCompanyId = targetCompanyId;
 
     final token = await AuthService.getToken();
     if (token == null || token.isEmpty) {
@@ -63,12 +73,12 @@ class TelemetryWsService with ChangeNotifier {
     try {
       final wsBase = await AppEnvironment.getWsBaseUrl();
       final queryParams = <String, String>{'token': token};
-      if (companyId != null && companyId > 0) {
-        queryParams['company_id'] = companyId.toString();
+      if (targetCompanyId != null && targetCompanyId > 0) {
+        queryParams['company_id'] = targetCompanyId.toString();
       }
 
       final uri = Uri.parse('$wsBase/ws/telemetry').replace(queryParameters: queryParams);
-      debugPrint('[TelemetryWsService] Conectando a $wsBase/ws/telemetry');
+      debugPrint('[TelemetryWsService] Conectando a $wsBase/ws/telemetry (company_id=$targetCompanyId)');
 
       _channel = IOWebSocketChannel.connect(
         uri,
@@ -81,6 +91,7 @@ class TelemetryWsService with ChangeNotifier {
       _isConnecting = false;
       _reconnectAttempts = 0;
       _connectionError = null;
+      debugPrint('[TelemetryWsService] 🟢 Conectado exitosamente (company_id=$targetCompanyId)');
       notifyListeners();
 
       _channelSubscription = _channel!.stream.listen(
@@ -120,6 +131,9 @@ class TelemetryWsService with ChangeNotifier {
               .whereType<Map>()
               .map((e) => Map<String, dynamic>.from(e))
               .toList();
+          if (kDebugMode) {
+            debugPrint('[TelemetryWsService] 📦 SNAPSHOT recibido: ${items.length} vehículos');
+          }
           _snapshotController.add(items);
         } else if (type == 'DELTA' && data is Map) {
           _deltaController.add(Map<String, dynamic>.from(data));
@@ -159,7 +173,7 @@ class TelemetryWsService with ChangeNotifier {
       final connectivity = await Connectivity().checkConnectivity();
       final hasNetwork = !connectivity.contains(ConnectivityResult.none);
       if (hasNetwork) {
-        await connect();
+        await connect(companyId: _lastCompanyId);
       } else {
         _scheduleReconnect();
       }

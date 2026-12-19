@@ -30,6 +30,7 @@ class Vehicle {
   final String operationalStatus; // 'ON_ROUTE' | 'IN_TERMINAL' | etc.
   final String currentGeofenceName;
   final String lastGeofenceName;
+  final DateTime? lastGeofenceTime;
   final double dailyMileageKm;
   final double yesterdayMileageKm;
   final double weeklyMileageKm;
@@ -39,6 +40,7 @@ class Vehicle {
   final bool doorsOpen;
   final String address;
   final DateTime? lastEventTime;
+  final DateTime? lastEventHearbeat;
   final DateTime? updatedAt;
 
   const Vehicle({
@@ -67,6 +69,7 @@ class Vehicle {
     this.operationalStatus = 'ON_ROUTE',
     this.currentGeofenceName = '',
     this.lastGeofenceName = '',
+    this.lastGeofenceTime,
     this.dailyMileageKm = 0.0,
     this.yesterdayMileageKm = 0.0,
     this.weeklyMileageKm = 0.0,
@@ -76,11 +79,28 @@ class Vehicle {
     this.doorsOpen = false,
     this.address = '',
     this.lastEventTime,
+    this.lastEventHearbeat,
     this.updatedAt,
   });
 
   /// Indica si el motor (ACC) se encuentra encendido.
   bool get isEngineOn => engineStatus.toUpperCase() == 'ON';
+
+  /// Marca temporal más reciente entre posición GPS y heartbeat (mismo criterio que /tracking/by-vehicle).
+  DateTime? get latestSignalTime {
+    if (lastEventTime == null) return lastEventHearbeat;
+    if (lastEventHearbeat == null) return lastEventTime;
+    return lastEventHearbeat!.isAfter(lastEventTime!) ? lastEventHearbeat : lastEventTime;
+  }
+
+  /// Indica si la telemetría está activa en tiempo real (<= 12 min motor ON, <= 60 min motor OFF).
+  bool get isGpsLive {
+    final ts = latestSignalTime;
+    if (ts == null) return false;
+    final diffMin = DateTime.now().difference(ts.toLocal()).inMinutes;
+    final maxMin = isEngineOn ? 12 : 60;
+    return diffMin <= maxMin;
+  }
 
   /// Etiqueta combinada de Marca / Modelo / Color sin separadores vacíos.
   String get brandModelColorLabel {
@@ -159,6 +179,7 @@ class Vehicle {
       operationalStatus: (json['operational_status'] ?? 'ON_ROUTE').toString(),
       currentGeofenceName: (json['current_geofence_name'] ?? '').toString(),
       lastGeofenceName: (json['last_geofence_name'] ?? '').toString(),
+      lastGeofenceTime: parseDateTimeSafe(json['last_geofence_time']),
       dailyMileageKm: parseDoubleSafe(json['daily_mileage_km']),
       yesterdayMileageKm: parseDoubleSafe(json['yesterday_mileage_km']),
       weeklyMileageKm: parseDoubleSafe(json['weekly_mileage_km']),
@@ -168,6 +189,7 @@ class Vehicle {
       doorsOpen: json['doors_open'] == true,
       address: (json['address'] ?? '').toString(),
       lastEventTime: parseDateTimeSafe(json['last_event_time']),
+      lastEventHearbeat: parseDateTimeSafe(json['last_event_hearbeat']),
       updatedAt: parseDateTimeSafe(json['updated_at']),
     );
   }
@@ -230,6 +252,7 @@ class Vehicle {
       lastGeofenceName: (json['last_geofence_name'] ?? '').toString().isNotEmpty
           ? json['last_geofence_name'].toString()
           : lastGeofenceName,
+      lastGeofenceTime: parseDateTimeSafe(json['last_geofence_time']) ?? lastGeofenceTime,
       dailyMileageKm: nextDailyKm,
       yesterdayMileageKm: json.containsKey('yesterday_mileage_km') && json['yesterday_mileage_km'] != null
           ? parseDoubleSafe(json['yesterday_mileage_km'])
@@ -241,6 +264,7 @@ class Vehicle {
       doorsOpen: json.containsKey('doors_open') ? (json['doors_open'] == true) : doorsOpen,
       address: incomingAddress.isNotEmpty ? incomingAddress : address,
       lastEventTime: parseDateTimeSafe(json['last_event_time']) ?? lastEventTime,
+      lastEventHearbeat: parseDateTimeSafe(json['last_event_hearbeat']) ?? lastEventHearbeat,
       updatedAt: parseDateTimeSafe(json['updated_at']) ?? updatedAt,
     );
   }
@@ -271,6 +295,7 @@ class Vehicle {
     String? operationalStatus,
     String? currentGeofenceName,
     String? lastGeofenceName,
+    DateTime? lastGeofenceTime,
     double? dailyMileageKm,
     double? yesterdayMileageKm,
     double? weeklyMileageKm,
@@ -280,6 +305,7 @@ class Vehicle {
     bool? doorsOpen,
     String? address,
     DateTime? lastEventTime,
+    DateTime? lastEventHearbeat,
     DateTime? updatedAt,
   }) {
     return Vehicle(
@@ -308,6 +334,7 @@ class Vehicle {
       operationalStatus: operationalStatus ?? this.operationalStatus,
       currentGeofenceName: currentGeofenceName ?? this.currentGeofenceName,
       lastGeofenceName: lastGeofenceName ?? this.lastGeofenceName,
+      lastGeofenceTime: lastGeofenceTime ?? this.lastGeofenceTime,
       dailyMileageKm: dailyMileageKm ?? this.dailyMileageKm,
       yesterdayMileageKm: yesterdayMileageKm ?? this.yesterdayMileageKm,
       weeklyMileageKm: weeklyMileageKm ?? this.weeklyMileageKm,
@@ -317,6 +344,7 @@ class Vehicle {
       doorsOpen: doorsOpen ?? this.doorsOpen,
       address: address ?? this.address,
       lastEventTime: lastEventTime ?? this.lastEventTime,
+      lastEventHearbeat: lastEventHearbeat ?? this.lastEventHearbeat,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
