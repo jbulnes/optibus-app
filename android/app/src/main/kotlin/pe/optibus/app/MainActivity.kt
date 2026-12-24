@@ -1,4 +1,4 @@
-package com.hernanpormachi.sateliperperumibus
+package pe.optibus.app
 
 import io.flutter.embedding.android.FlutterActivity
 
