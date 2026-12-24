@@ -21,6 +21,22 @@ String formatHourMinute(DateTime? timestamp) {
   return DateFormat('HH:mm').format(timestamp.toLocal());
 }
 
+/// Formatea la hora de encendido/apagado del motor en hora local:
+/// - Si es de hoy: 'HH:mm'
+/// - Si es de ayer o anterior: 'HH:mm dd/MM/yyyy'
+String formatEngineTime(DateTime? timestamp) {
+  if (timestamp == null) return '--:--';
+  final local = timestamp.toLocal();
+  final now = DateTime.now();
+  final isToday = local.year == now.year &&
+      local.month == now.month &&
+      local.day == now.day;
+  if (isToday) {
+    return DateFormat('HH:mm').format(local);
+  }
+  return DateFormat('HH:mm dd/MM/yyyy').format(local);
+}
+
 /// Formatea el tiempo relativo transcurrido desde la última señal GPS/Heartbeat.
 String formatRelativeGpsTime(DateTime? timestamp) {
   if (timestamp == null) return 'Sin señal';

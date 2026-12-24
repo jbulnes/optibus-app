@@ -490,63 +490,60 @@ class _VehicleCard extends StatelessWidget {
 
                 const SizedBox(height: 8),
 
-                // 3. Encendido: HH:mm | Apagado: HH:mm
+                // 3. Encendido: HH:mm (si ON) o Apagado: HH:mm (si OFF)
                 Row(
                   children: [
-                    const Icon(
-                      Icons.power_settings_new,
-                      size: 18,
-                      color: Color(0xFF16A34A),
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: RichText(
-                        overflow: TextOverflow.ellipsis,
-                        text: TextSpan(
-                          style: TextStyle(fontSize: 13, color: bodyColor),
-                          children: [
-                            const TextSpan(
-                              text: 'Encendido: ',
-                              style: TextStyle(fontWeight: FontWeight.w700),
-                            ),
-                            TextSpan(
-                              text: formatHourMinute(vehicle.engineOnAt),
-                              style: const TextStyle(fontWeight: FontWeight.w500),
-                            ),
-                          ],
+                    if (isEngineOn) ...[
+                      const Icon(
+                        Icons.power_settings_new,
+                        size: 18,
+                        color: Color(0xFF16A34A),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: RichText(
+                          overflow: TextOverflow.ellipsis,
+                          text: TextSpan(
+                            style: TextStyle(fontSize: 13, color: bodyColor),
+                            children: [
+                              const TextSpan(
+                                text: 'Encendido: ',
+                                style: TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                              TextSpan(
+                                text: formatEngineTime(vehicle.engineOnAt),
+                                style: const TextStyle(fontWeight: FontWeight.w500),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    Container(
-                      height: 14,
-                      width: 1,
-                      margin: const EdgeInsets.symmetric(horizontal: 12),
-                      color: dividerColor,
-                    ),
-                    Icon(
-                      Icons.power_settings_new,
-                      size: 18,
-                      color: subtitleColor,
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: RichText(
-                        overflow: TextOverflow.ellipsis,
-                        text: TextSpan(
-                          style: TextStyle(fontSize: 13, color: bodyColor),
-                          children: [
-                            const TextSpan(
-                              text: 'Apagado: ',
-                              style: TextStyle(fontWeight: FontWeight.w700),
-                            ),
-                            TextSpan(
-                              text: formatHourMinute(vehicle.engineOffAt),
-                              style: const TextStyle(fontWeight: FontWeight.w500),
-                            ),
-                          ],
+                    ] else ...[
+                      Icon(
+                        Icons.power_settings_new,
+                        size: 18,
+                        color: subtitleColor,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: RichText(
+                          overflow: TextOverflow.ellipsis,
+                          text: TextSpan(
+                            style: TextStyle(fontSize: 13, color: bodyColor),
+                            children: [
+                              const TextSpan(
+                                text: 'Apagado: ',
+                                style: TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                              TextSpan(
+                                text: formatEngineTime(vehicle.engineOffAt),
+                                style: const TextStyle(fontWeight: FontWeight.w500),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
 
